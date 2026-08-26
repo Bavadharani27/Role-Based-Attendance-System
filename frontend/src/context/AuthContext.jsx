@@ -3,9 +3,21 @@ import { createContext, useContext, useState } from "react";
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
+
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem("user");
-    return savedUser ? JSON.parse(savedUser) : null;
+
+    if (!savedUser || savedUser === "undefined") {
+      return null;
+    }
+
+    try {
+      return JSON.parse(savedUser);
+    } catch (error) {
+      console.error("Invalid user data in localStorage");
+      localStorage.removeItem("user");
+      return null;
+    }
   });
 
   const [token, setToken] = useState(
@@ -35,7 +47,7 @@ export const AuthProvider = ({ children }) => {
         token,
         login,
         logout,
-        isAuthenticated: !!token
+        isAuthenticated: !!token,
       }}
     >
       {children}
